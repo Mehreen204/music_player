@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+    <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music player Design</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://kit.fontawesome.com/592b4b5325.js" crossorigin="anonymous"></script>
+    </head>
+    <body>
+<div class="container">
+    <div class="music-player">
+        <nav>
+            <div class="circle">
+                <i class="fa-solid fa-angle-left"></i>
+            </div>
+            <div class="circle">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </nav>
+        <img src="myimage.jpg" class="song-img">
+        <h1>Heaven and Earth</h1>
+        <p>Jeremy Black</p>
+        <audio id="song">
+            <source src="song.mp3" type="audio/mpeg">
+        </audio>
+        <div class="time-display">
+    <span id="currentTime">0:00</span>
+    <span id="totalTime">0:00</span>
+</div>
+        <input type="range" value="0" id="progress">
+        <div class="controls">
+            <div><i class="fa-solid fa-backward"></i></div>
+            <div onclick="playPause()"><i class="fa-solid fa-play" id="ctrlIcon"></i></div>
+            <div><i class="fa-solid fa-forward"></i></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let progress = document.getElementById("progress");
+    let song = document.getElementById("song");
+    let ctrlIcon = document.getElementById("ctrlIcon");
+    let currentTimeText = document.getElementById("currentTime");
+    let totalTimeText = document.getElementById("totalTime");
+
+    function formatTime(seconds) {
+        let min = Math.floor(seconds / 60);
+        let sec = Math.floor(seconds % 60);
+        if (sec < 10) sec = "0" + sec;
+        return min + ":" + sec;
+    }
+
+    song.onloadedmetadata = function() {
+        progress.max = song.duration;
+        progress.value = song.currentTime;
+        totalTimeText.innerText = formatTime(song.duration);
+    }
+
+    function playPause() {
+        if (ctrlIcon.classList.contains("fa-pause")) {
+            song.pause();
+            ctrlIcon.classList.remove("fa-pause");
+            ctrlIcon.classList.add("fa-play");
+        } else {
+            song.play();
+            ctrlIcon.classList.add("fa-pause");
+            ctrlIcon.classList.remove("fa-play");
+        }
+    }
+
+    song.addEventListener("timeupdate", function() {
+        progress.value = song.currentTime;
+        currentTimeText.innerText = formatTime(song.currentTime);
+    });
+
+    progress.addEventListener("input", function() {
+        song.currentTime = progress.value;
+        currentTimeText.innerText = formatTime(song.currentTime);
+    });
+
+    progress.onchange = function() {
+        song.currentTime = progress.value;
+        song.play();
+        ctrlIcon.classList.add("fa-pause");
+        ctrlIcon.classList.remove("fa-play");
+    }
+
+    song.addEventListener("play", () => {
+        document.querySelector(".song-img").classList.add("rotate");
+    });
+
+    song.addEventListener("pause", () => {
+        document.querySelector(".song-img").classList.remove("rotate");
+    });
+    
+</script>
+    </body>
+</html>
